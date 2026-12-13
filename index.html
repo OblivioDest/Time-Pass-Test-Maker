@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Time Pass Mock — Subject & Chapter Exam Portal</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+
+  <!-- Floating Exit Full Screen Button -->
+  <button id="exit-fullscreen-btn" class="exit-fullscreen-fab" onclick="exitFocusFullScreen()" title="Exit Full Screen (Esc)">✕ Exit Full Screen</button>
+
+  <header>
+    <div class="nav-container">
+      <div class="brand" onclick="switchView('home')" ondblclick="promptAdminUnlock()">
+        <div class="mascot-avatar" title="Time Pass Mock Mascot">
+          <svg width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="46" fill="#fef08a" stroke="#ca8a04" stroke-width="4"/>
+            <path d="M30 20 C35 10, 50 12, 60 18 C70 12, 80 22, 75 32 C82 38, 78 48, 70 46" fill="#9a3412"/>
+            <path d="M30 42 Q38 48 46 42" stroke="#451a03" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <path d="M54 42 Q62 48 70 42" stroke="#451a03" stroke-width="4" stroke-linecap="round" fill="none"/>
+            <line x1="40" y1="68" x2="60" y2="66" stroke="#451a03" stroke-width="4" stroke-linecap="round"/>
+            <path d="M25 80 Q35 60 45 75" fill="#fde047" stroke="#ca8a04" stroke-width="3"/>
+          </svg>
+        </div>
+        <span>Time Pass Mock</span>
+        <span class="admin-status-pill admin-only">Admin Unlocked</span>
+      </div>
+      <div class="nav-links">
+        <button id="nav-home" class="nav-btn active" onclick="switchView('home')">🏠 Home</button>
+        <button id="nav-dashboard" class="nav-btn" onclick="openCategoriesRoot()">📝 Mock Tests</button>
+        <button id="nav-notes" class="nav-btn" onclick="openNotesRoot()">🗂️ Revision Notes</button>
+        <button id="nav-creator" class="nav-btn admin-only" onclick="switchView('creator')">⚙️ Test Creator</button>
+        <button id="nav-notes-creator" class="nav-btn admin-only" onclick="switchView('notes-creator')">✍️ Notes Creator</button>
+        <button class="btn btn-danger btn-sm admin-only" onclick="lockAdminMode()">Lock</button>
+        <button id="theme-toggle" class="theme-toggle-btn" onclick="toggleTheme()" title="Switch Light/Dark Theme">
+          <span id="theme-icon">🌙</span>
+          <span id="theme-label">Dark</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ==================== VIEW 0: WELCOME LANDING PORTAL ==================== -->
+    <section id="view-home" class="view-section active">
+      <div class="home-hero">
+        <span class="badge" style="margin-bottom: 0.6rem;">Welcome to Time Pass Mock</span>
+        <h1>What would you like to do today?</h1>
+        <p class="subtitle">Choose between attempting timed chapter-wise MCQ mock tests or revising key concepts with flashcards and study sheets.</p>
+      </div>
+
+      <div class="portal-split-grid">
+        <!-- Card 1: MCQ Mock Tests -->
+        <div class="portal-entry-card" onclick="openCategoriesRoot()">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div class="portal-icon-badge">📝</div>
+              <span class="scheme-pill">
+                <span class="scheme-pos">+1.00</span> / <span class="scheme-neg">-0.25</span>
+              </span>
+            </div>
+            <h2>MCQ Mock Tests</h2>
+            <p class="subtitle">Practice subject-wise and chapter-wise multiple-choice tests with negative marking, countdown timer, and Red/Orange/Green mastery tracking.</p>
+            <ul class="portal-feature-list">
+              <li>✓ <strong>Countdown Timer:</strong> Set total minutes or seconds/Q to build speed</li>
+              <li>✓ <strong>Mastery Tracker:</strong> Auto-sorts MCQs into 🔴 Red, 🟠 Orange & 🟢 Green</li>
+              <li>✓ <strong>Full Screen Mode:</strong> Distraction-free view showing only Q & options</li>
+            </ul>
+          </div>
+          <div class="portal-cta-bar">
+            <span id="home-mcq-stats">0 Subjects • 0 Questions</span>
+            <span>Enter Mock Tests →</span>
+          </div>
+        </div>
+
+        <!-- Card 2: Revision Notes & Flashcards -->
+        <div class="portal-entry-card notes-portal" onclick="openNotesRoot()">
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+              <div class="portal-icon-badge">🗂️</div>
+              <span class="badge" style="background: var(--success-bg); color: var(--success); margin: 0;">Active Recall</span>
+            </div>
+            <h2>Revision Notes & Flashcards</h2>
+            <p class="subtitle">Rate cards as 🔴 Red, 🟠 Orange, or 🟢 Green and filter weak cards to drill what you struggle to remember.</p>
+            <ul class="portal-feature-list">
+              <li>✓ <strong>Quick-Read & 3D Flip:</strong> Read all notes or tap/Spacebar to flip</li>
+              <li>✓ <strong>Confidence Ratings:</strong> Mark cards 🔴 Red, 🟠 Orange, or 🟢 Green</li>
+              <li>✓ <strong>Red + Orange Drill:</strong> Practice only unmastered cards anytime</li>
+            </ul>
+          </div>
+          <div class="portal-cta-bar">
+            <span id="home-notes-stats">0 Subjects • 0 Note Cards</span>
+            <span>Enter Revision Notes →</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quick Admin Bar on Home Screen -->
+      <div class="card admin-only" style="max-width: 920px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <strong>🔓 Admin Quick Actions</strong>
+          <p class="subtitle" style="font-size: 0.85rem;">Add new content or download your master <code>questions.json</code> file for GitHub Pages.</p>
+        </div>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+          <button class="btn btn-primary btn-sm" onclick="switchView('creator')">⚙️ Open MCQ Creator</button>
+          <button class="btn btn-secondary btn-sm" onclick="switchView('notes-creator')">✍️ Open Notes Creator</button>
+          <button class="btn btn-success btn-sm" onclick="exportQuestionsJSONForHosting()">⬇ Download questions.json</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 1: MOCK TESTS DASHBOARD ==================== -->
+    <section id="view-dashboard" class="view-section">
+      <div class="section-header">
+        <div>
+          <h1 id="dashboard-heading">MCQ Subject Categories</h1>
+          <p id="dashboard-subtitle" class="subtitle">Select a subject folder below to view its chapter-wise tests.</p>
+        </div>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+          <button class="btn btn-secondary" onclick="switchView('home')">🏠 Home</button>
+          <button class="btn btn-success admin-only" onclick="exportQuestionsJSONForHosting()">⬇ Download questions.json</button>
+          <label class="btn btn-secondary admin-only" style="margin: 0; cursor: pointer;">
+            Import JSON
+            <input type="file" id="import-input" accept=".json" style="display: none;" onchange="importTestsJSON(event)" />
+          </label>
+          <button class="btn btn-primary admin-only" onclick="openCreatorForNewTest()">+ Create New Chapter Test</button>
+        </div>
+      </div>
+
+      <div class="attempt-settings-bar">
+        <div class="settings-label-title">⚙️ Attempt Options:</div>
+        <label class="shuffle-label">
+          <input type="checkbox" id="global-shuffle-opt" checked />
+          Shuffle Options (A, B, C, D)
+        </label>
+        <label class="shuffle-label">
+          <input type="checkbox" id="global-shuffle-q" />
+          Shuffle Questions Order
+        </label>
+
+        <div class="timer-config-group">
+          <span class="settings-label-title" style="font-size: 0.84rem;">⏱️ Countdown Timer:</span>
+          <select id="timer-mode-select" onchange="handleTimerConfigChange()" aria-label="Timer Mode">
+            <option value="off">Off (Untimed)</option>
+            <option value="total_min">Total Test (Minutes)</option>
+            <option value="per_q_sec">Per Question (Seconds)</option>
+          </select>
+          <input type="number" id="timer-value-input" min="1" max="300" value="10" style="display: none;" onchange="handleTimerConfigChange()" oninput="handleTimerConfigChange()" aria-label="Timer Duration Value" />
+          <span id="timer-unit-label" style="font-size: 0.82rem; font-weight: 600; color: var(--text-muted); display: none;">mins</span>
+        </div>
+      </div>
+
+      <div id="category-breadcrumb" class="breadcrumb-bar" style="display: none;">
+        <div class="breadcrumb-trail">
+          <span class="breadcrumb-link" onclick="openCategoriesRoot()">📁 All MCQ Subjects</span>
+          <span style="color: var(--text-muted);">/</span>
+          <span id="current-category-label">Category Name</span>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-primary btn-sm admin-only" onclick="createChapterInCurrentCategory()">+ Add Chapter to This Subject</button>
+          <button class="btn btn-secondary btn-sm" onclick="openCategoriesRoot()">← Back to All Subjects</button>
+        </div>
+      </div>
+
+      <div id="mastery-tracker-panel" class="mastery-panel" style="display: none;"></div>
+      <div id="combined-subject-banner" class="combined-mock-banner" style="display: none;"></div>
+      <div id="tests-grid" class="tests-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: REVISION NOTES & FLASHCARDS DASHBOARD ==================== -->
+    <section id="view-notes" class="view-section">
+      <div class="section-header">
+        <div>
+          <h1 id="notes-dashboard-heading">Revision Notes & Flashcards</h1>
+          <p id="notes-dashboard-subtitle" class="subtitle">Select a subject folder to read revision sheets or practice active-recall flashcards.</p>
+        </div>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+          <button class="btn btn-secondary" onclick="switchView('home')">🏠 Home</button>
+          <button class="btn btn-success admin-only" onclick="exportQuestionsJSONForHosting()">⬇ Download questions.json</button>
+          <button class="btn btn-primary admin-only" onclick="openNotesCreatorForNewDeck()">+ Create New Note Deck</button>
+        </div>
+      </div>
+
+      <div class="attempt-settings-bar">
+        <div class="settings-label-title">⚙️ Deck Options:</div>
+        <label class="shuffle-label">
+          <input type="checkbox" id="global-shuffle-note-cards" />
+          Shuffle Cards When Opening Deck
+        </label>
+      </div>
+
+      <div id="notes-breadcrumb" class="breadcrumb-bar" style="display: none;">
+        <div class="breadcrumb-trail">
+          <span class="breadcrumb-link" onclick="openNotesRoot()">🗂️ All Note Subjects</span>
+          <span style="color: var(--text-muted);">/</span>
+          <span id="current-notes-category-label">Subject Name</span>
+        </div>
+        <div style="display: flex; gap: 0.5rem;">
+          <button class="btn btn-primary btn-sm admin-only" onclick="createDeckInCurrentNotesCategory()">+ Add Deck to This Subject</button>
+          <button class="btn btn-secondary btn-sm" onclick="openNotesRoot()">← Back to All Note Subjects</button>
+        </div>
+      </div>
+
+      <!-- FLASHCARD MASTERY TRACKER PANEL (RED / ORANGE / GREEN) -->
+      <div id="notes-mastery-tracker-panel" class="mastery-panel" style="display: none;"></div>
+
+      <div id="combined-notes-banner" class="combined-mock-banner" style="display: none;"></div>
+      <div id="notes-grid" class="tests-grid"></div>
+    </section>
+
+    <!-- ==================== VIEW 3: NOTES READER & FLASHCARD FLIP VIEW ==================== -->
+    <section id="view-note-reader" class="view-section">
+      <div class="exam-topbar">
+        <div>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.35rem;">
+            <span id="reader-category-badge" class="badge badge-muted" style="margin: 0;">Subject</span>
+            <span id="reader-mode-badge" class="badge" style="margin: 0;">Mode</span>
+            <span id="reader-shuffled-badge" class="badge badge-shuffled" style="margin: 0; display: none;">🔀 Shuffled</span>
+          </div>
+          <h2 id="reader-deck-title" style="margin: 0;">Deck Title</h2>
+        </div>
+        <div style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
+          <button class="btn btn-primary btn-sm" onclick="enterFocusFullScreen()" title="Enter Full Screen (Card Only)">⛶ Full Screen</button>
+          <button id="toggle-reader-mode-btn" class="btn btn-secondary btn-sm" onclick="toggleNoteReaderMode()">Switch Mode</button>
+          <button class="btn btn-secondary btn-sm" onclick="shuffleCurrentNoteDeck()">🔀 Shuffle Deck</button>
+          <button id="reset-deck-order-btn" class="btn btn-secondary btn-sm" style="display: none;" onclick="resetNoteDeckOrder()">↩️ Original Order</button>
+          <button class="btn btn-secondary btn-sm" onclick="switchView('notes')">← Back to Decks</button>
+        </div>
+      </div>
+
+      <div id="reader-list-container" style="display: none;"></div>
+
+      <div id="reader-flip-container" style="display: none;">
+        <div class="progress-bar-wrap">
+          <div id="flip-progress-bar" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+        <div id="flip-palette" class="palette-row"></div>
+
+        <div class="flashcard-stage-wrap">
+          <div id="flashcard-interactive-box" class="flashcard-box" onclick="flipCurrentFlashcard()">
+            <div class="flashcard-meta-top" style="display: flex; justify-content: space-between; align-items: center; width: 100%; gap: 0.5rem; flex-wrap: wrap;">
+              <span id="flashcard-side-pill" class="flashcard-side-tag">📌 Topic / Prompt (Front)</span>
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span id="flashcard-rating-pill" class="mini-pill pill-new">⚪ Unrated</span>
+                <span id="flashcard-counter-top" style="font-size: 0.82rem; font-weight: 700; color: var(--text-muted);">Card 1 of 1</span>
+              </div>
+            </div>
+            <div id="flashcard-source-deck" style="font-size: 0.78rem; color: var(--text-muted); font-weight: 600; margin-top: 0.6rem; display: none;"></div>
+            <div id="flashcard-main-text" class="flashcard-main-content">Front Text</div>
+            <div id="flashcard-hint-bottom" class="flashcard-footer-hint">👆 Click anywhere on card (or press Spacebar) to flip</div>
+          </div>
+        </div>
+
+        <!-- Flashcard Confidence Rating Bar -->
+        <div class="flashcard-rating-bar fs-hide">
+          <div>
+            <span style="font-weight: 700; font-size: 0.88rem; color: var(--text-main);">🎯 Rate Recall Confidence:</span>
+            <span style="font-size: 0.78rem; color: var(--text-muted); margin-left: 0.4rem;">(Shortcuts: 1, 2, 3)</span>
+          </div>
+          <div class="rating-btn-group">
+            <button type="button" id="rate-card-red-btn" class="rate-btn rate-red" onclick="rateCurrentFlashcard('red')">🔴 Red — Forgot</button>
+            <button type="button" id="rate-card-orange-btn" class="rate-btn rate-orange" onclick="rateCurrentFlashcard('orange')">🟠 Orange — Reviewing</button>
+            <button type="button" id="rate-card-green-btn" class="rate-btn rate-green" onclick="rateCurrentFlashcard('green')">🟢 Green — Mastered</button>
+          </div>
+        </div>
+
+        <div class="card fs-nav-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <button id="prev-card-btn" class="btn btn-secondary" onclick="navigateFlashcard(-1)">←<span class="fs-hide"> Previous Card</span></button>
+          <div class="fs-hide" style="display: flex; gap: 0.55rem; flex-wrap: wrap;">
+            <button class="btn btn-secondary" onclick="flipCurrentFlashcard()">🔄 Flip Card</button>
+            <button class="btn btn-secondary" onclick="shuffleCurrentNoteDeck()">🔀 Shuffle Deck</button>
+          </div>
+          <button id="next-card-btn" class="btn btn-primary" onclick="navigateFlashcard(1)"><span class="fs-hide">Next Card </span>→</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: TEST CREATOR (ADMIN MODULE) ==================== -->
+    <section id="view-creator" class="view-section">
+      <div class="publish-banner">
+        <div>
+          <h2 style="margin-bottom: 0.2rem; color: var(--primary);">🚀 Ready to publish your Tests & Notes for all visitors?</h2>
+          <p class="subtitle" style="font-size: 0.88rem;">
+            1. Add your MCQs or Revision Notes (saved automatically in your browser).<br/>
+            2. Click <strong>"Download questions.json"</strong> and upload it alongside <code>index.html</code> on GitHub Pages.
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+          <button class="btn btn-success" onclick="exportQuestionsJSONForHosting()">⬇ Download questions.json</button>
+          <button class="btn btn-secondary" onclick="syncFromHostedJSON()">↻ Reload Hosted questions.json</button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <div>
+          <h1>MCQ Test Creator & Chapter Manager</h1>
+          <p class="subtitle">Assign any test to a Subject Category (e.g., "Management") and give it a Chapter Title.</p>
+        </div>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+          <button class="btn btn-secondary" onclick="openPinGeneratorModal()">🔑 Generate New PIN Hash</button>
+          <button class="btn btn-secondary" onclick="resetDefaultSampleData()">Restore Sample Data</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; align-items: end;">
+          <div>
+            <label for="admin-test-select">Select Chapter Test to Edit</label>
+            <select id="admin-test-select" onchange="handleTestSelectChange()"></select>
+          </div>
+          <div>
+            <label for="admin-test-category">Subject Category (Folder) *</label>
+            <input type="text" id="admin-test-category" list="existing-categories-list" placeholder="e.g., Management" oninput="updateCurrentTestMeta()" />
+            <datalist id="existing-categories-list"></datalist>
+          </div>
+          <div>
+            <label for="admin-test-title">Chapter / Test Title *</label>
+            <input type="text" id="admin-test-title" placeholder="e.g., Chapter 1: Principles of Management" oninput="updateCurrentTestMeta()" />
+          </div>
+          <div>
+            <label for="admin-test-desc">Chapter Subtitle / Notes</label>
+            <input type="text" id="admin-test-desc" placeholder="e.g., Fayol's 14 Principles & Scalar Chain" oninput="updateCurrentTestMeta()" />
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--border); justify-content: flex-end; flex-wrap: wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="createNewTestPrompt()">+ New Blank Chapter Test</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteActiveTest()">Delete This Chapter Test</button>
+        </div>
+      </div>
+
+      <div class="admin-layout">
+        <div class="card">
+          <div class="creator-tabs">
+            <button type="button" id="tab-single-btn" class="creator-tab-btn active" onclick="switchCreatorSubTab('single')">
+              ✍️ Single Question Form
+            </button>
+            <button type="button" id="tab-bulk-btn" class="creator-tab-btn" onclick="switchCreatorSubTab('bulk')">
+              ⚡ Bulk Question Importer (20–50 Qs at once)
+            </button>
+          </div>
+
+          <div id="creator-single-panel">
+            <h2 id="form-heading">Add New Question</h2>
+            <p class="subtitle" style="margin-bottom: 1.25rem;">All changes save automatically to your browser's local draft storage.</p>
+
+            <form id="question-form" onsubmit="saveQuestion(event)">
+              <input type="hidden" id="edit-question-id" value="" />
+
+              <div class="form-group">
+                <label for="q-text-input">Question Text *</label>
+                <textarea id="q-text-input" required placeholder="Enter the multiple-choice question stem here..."></textarea>
+              </div>
+
+              <div class="options-grid">
+                <div class="form-group">
+                  <label for="opt-a">Option A *</label>
+                  <input type="text" id="opt-a" required placeholder="First choice" />
+                </div>
+                <div class="form-group">
+                  <label for="opt-b">Option B *</label>
+                  <input type="text" id="opt-b" required placeholder="Second choice" />
+                </div>
+                <div class="form-group">
+                  <label for="opt-c">Option C *</label>
+                  <input type="text" id="opt-c" required placeholder="Third choice" />
+                </div>
+                <div class="form-group">
+                  <label for="opt-d">Option D *</label>
+                  <input type="text" id="opt-d" required placeholder="Fourth choice" />
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="correct-option">Correct Answer *</label>
+                <select id="correct-option" required>
+                  <option value="0">Option A</option>
+                  <option value="1">Option B</option>
+                  <option value="2">Option C</option>
+                  <option value="3">Option D</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label for="q-summary-input">Topic Summary / Extra Notes <span style="font-weight: 400; color: var(--text-muted);">(Optional)</span></label>
+                <textarea id="q-summary-input" placeholder="Optional: Provide detailed explanation, related facts, key formulas, or context to review after answering..."></textarea>
+              </div>
+
+              <div style="display: flex; gap: 0.75rem;">
+                <button type="submit" id="save-q-btn" class="btn btn-primary">Add Question to Chapter</button>
+                <button type="button" id="cancel-edit-btn" class="btn btn-secondary" style="display: none;" onclick="resetQuestionForm()">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="creator-bulk-panel" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+              <h2 style="margin: 0;">⚡ Bulk Add Questions</h2>
+              <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                <button type="button" class="btn btn-secondary btn-sm" onclick="copyAIGeneratorPrompt()">📋 Copy AI Generator Prompt</button>
+                <button type="button" class="btn btn-secondary btn-sm" onclick="fillBulkSampleTemplate()">Load Sample Format</button>
+              </div>
+            </div>
+            <p class="subtitle" style="margin-bottom: 1rem;">
+              Paste either <strong>Plain Text blocks</strong> (separated by <code>---</code>) OR a <strong>JSON Array</strong>. The <code>SUMMARY:</code> line is optional.
+            </p>
+
+            <div class="bulk-format-box">
+              <strong>Supported Plain-Text Format (<code>SUMMARY:</code> is optional):</strong>
+              <code>Q: Under which Article can the Supreme Court issue writs?
+A) Article 32
+B) Article 131
+C) Article 143
+D) Article 226
+ANS: A
+SUMMARY: Optional explanation or study notes here...
+---
+Q: Second question (without summary)...
+A) Choice 1
+B) Choice 2
+C) Choice 3
+D) Choice 4
+ANS: C</code>
+            </div>
+
+            <div class="form-group">
+              <label for="bulk-input-area">Paste Questions Here (Plain Text Blocks or JSON Array)</label>
+              <textarea id="bulk-input-area" style="min-height: 220px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem;" placeholder="Paste your bulk questions here..."></textarea>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" onclick="processBulkQuestionImport(false)">
+                + Append to Current Chapter
+              </button>
+              <button type="button" class="btn btn-danger" onclick="processBulkQuestionImport(true)">
+                ↻ Replace All Questions in Chapter
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2 style="margin: 0;">Questions in This Chapter</h2>
+            <span id="admin-q-count" class="badge" style="margin: 0;">0 Questions</span>
+          </div>
+          <div id="admin-questions-list" style="max-height: 640px; overflow-y: auto; padding-right: 0.25rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: NOTES & FLASHCARD CREATOR (ADMIN MODULE) ==================== -->
+    <section id="view-notes-creator" class="view-section">
+      <div class="publish-banner">
+        <div>
+          <h2 style="margin-bottom: 0.2rem; color: var(--primary);">🗂️ Revision Notes & Flashcard Studio</h2>
+          <p class="subtitle" style="font-size: 0.88rem;">
+            Create standalone revision notes and flashcards organized by Subject & Chapter. Exported automatically inside <code>questions.json</code>!
+          </p>
+        </div>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap;">
+          <button class="btn btn-success" onclick="exportQuestionsJSONForHosting()">⬇ Download questions.json</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 1rem; align-items: end;">
+          <div>
+            <label for="admin-note-deck-select">Select Note Deck to Edit</label>
+            <select id="admin-note-deck-select" onchange="handleNoteDeckSelectChange()"></select>
+          </div>
+          <div>
+            <label for="admin-note-category">Subject Folder *</label>
+            <input type="text" id="admin-note-category" list="existing-note-categories-list" placeholder="e.g., Constitutional Law" oninput="updateCurrentNoteDeckMeta()" />
+            <datalist id="existing-note-categories-list"></datalist>
+          </div>
+          <div>
+            <label for="admin-note-title">Deck / Chapter Title *</label>
+            <input type="text" id="admin-note-title" placeholder="e.g., Part V: Union Judiciary Articles" oninput="updateCurrentNoteDeckMeta()" />
+          </div>
+          <div>
+            <label for="admin-note-desc">Subtitle / Short Description</label>
+            <input type="text" id="admin-note-desc" placeholder="e.g., Quick revision articles & case laws" oninput="updateCurrentNoteDeckMeta()" />
+          </div>
+        </div>
+        <div style="display: flex; gap: 0.75rem; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--border); justify-content: flex-end; flex-wrap: wrap;">
+          <button class="btn btn-secondary btn-sm" onclick="createNewNoteDeckPrompt()">+ New Blank Note Deck</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteActiveNoteDeck()">Delete This Note Deck</button>
+        </div>
+      </div>
+
+      <div class="admin-layout">
+        <div class="card">
+          <div class="creator-tabs">
+            <button type="button" id="tab-note-single-btn" class="creator-tab-btn active" onclick="switchNoteCreatorSubTab('single')">
+              ✍️ Single Note / Flashcard
+            </button>
+            <button type="button" id="tab-note-bulk-btn" class="creator-tab-btn" onclick="switchNoteCreatorSubTab('bulk')">
+              ⚡ Bulk Notes Importer
+            </button>
+          </div>
+
+          <div id="note-creator-single-panel">
+            <h2 id="note-form-heading">Add New Note Card</h2>
+            <p class="subtitle" style="margin-bottom: 1.25rem;">Each note works as both a section on the Quick-Read Sheet and a flippable Flashcard.</p>
+
+            <form id="note-card-form" onsubmit="saveNoteCard(event)">
+              <input type="hidden" id="edit-note-card-id" value="" />
+
+              <div class="form-group">
+                <label for="note-front-input">Topic Heading / Flashcard Front (Question or Concept) *</label>
+                <input type="text" id="note-front-input" required placeholder="e.g., Article 131 — Original Jurisdiction of Supreme Court" />
+              </div>
+
+              <div class="form-group">
+                <label for="note-back-input">Detailed Note / Flashcard Back (Points to Remember) *</label>
+                <textarea id="note-back-input" style="min-height: 150px;" required placeholder="• Exclusive jurisdiction in federal disputes (Centre vs State or State vs State)&#10;• Does NOT cover private citizen vs Government disputes&#10;• Excludes inter-state water disputes (Article 262)"></textarea>
+              </div>
+
+              <div style="display: flex; gap: 0.75rem;">
+                <button type="submit" id="save-note-card-btn" class="btn btn-primary">Add Note Card to Deck</button>
+                <button type="button" id="cancel-note-edit-btn" class="btn btn-secondary" style="display: none;" onclick="resetNoteCardForm()">Cancel Edit</button>
+              </div>
+            </form>
+          </div>
+
+          <div id="note-creator-bulk-panel" style="display: none;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.5rem;">
+              <h2 style="margin: 0;">⚡ Bulk Add Notes / Flashcards</h2>
+              <button type="button" class="btn btn-secondary btn-sm" onclick="fillBulkNotesSample()">Load Sample Format</button>
+            </div>
+            <p class="subtitle" style="margin-bottom: 1rem;">
+              Separate multiple note cards using <code>---</code>.
+            </p>
+
+            <div class="bulk-format-box">
+              <strong>Supported Plain-Text Format:</strong>
+              <code>FRONT: Article 124 — Establishment & Constitution of Supreme Court
+BACK: • Appointed by President by warrant under hand and seal.
+• Retirement age: 65 years (No minimum age prescribed in Constitution).
+• Removal: On grounds of proved misbehaviour or incapacity (Article 124(4)).
+---
+FRONT: Henri Fayol's Scalar Chain & Gang Plank
+BACK: • Scalar Chain: Formal line of authority from highest to lowest rank.
+• Gang Plank: Direct horizontal communication allowed in emergencies.</code>
+            </div>
+
+            <div class="form-group">
+              <label for="bulk-notes-input-area">Paste Bulk Notes Here</label>
+              <textarea id="bulk-notes-input-area" style="min-height: 210px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88rem;" placeholder="Paste your FRONT: / BACK: blocks separated by ---"></textarea>
+            </div>
+
+            <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
+              <button type="button" class="btn btn-primary" onclick="processBulkNotesImport(false)">+ Append to Current Deck</button>
+              <button type="button" class="btn btn-danger" onclick="processBulkNotesImport(true)">↻ Replace All Cards in Deck</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h2 style="margin: 0;">Cards in This Deck</h2>
+            <span id="admin-note-count" class="badge" style="margin: 0;">0 Cards</span>
+          </div>
+          <div id="admin-notes-list" style="max-height: 640px; overflow-y: auto; padding-right: 0.25rem;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 6: EXAM ATTEMPT VIEW ==================== -->
+    <section id="view-attempt" class="view-section">
+      <div class="exam-topbar">
+        <div>
+          <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap; margin-bottom: 0.35rem;">
+            <span id="attempt-category-badge" class="badge badge-muted" style="margin: 0;">Category</span>
+            <span id="attempt-mode-badge" class="badge" style="margin: 0;">Mode</span>
+            <span class="scheme-pill" style="padding: 0.15rem 0.6rem; font-size: 0.75rem;">
+              <span class="scheme-pos">+1.00</span> / <span class="scheme-neg">-0.25</span>
+            </span>
+          </div>
+          <h2 id="attempt-test-title" style="margin: 0;">Test Title</h2>
+        </div>
+        <div style="display: flex; gap: 0.55rem; align-items: center; flex-wrap: wrap;">
+          <button class="btn btn-primary btn-sm" onclick="enterFocusFullScreen()" title="Enter Full Screen (Question & Options Only)">⛶ Full Screen</button>
+          <span id="attempt-timer-pill" class="countdown-pill" style="display: none;">⏱️ 00:00</span>
+          <button id="attempt-timer-pause-btn" class="btn btn-secondary btn-sm" style="display: none;" onclick="toggleAttemptTimerPause()">⏸ Pause</button>
+          <span id="live-score-pill" class="scheme-pill" style="display: none;">Net Marks: 0.00</span>
+          <button class="btn btn-secondary btn-sm" onclick="restartCurrentAttempt()">Reset</button>
+          <button class="btn btn-secondary btn-sm" onclick="switchView('dashboard')">← Dashboard</button>
+        </div>
+      </div>
+
+      <div id="timer-paused-banner" class="paused-overlay-banner" style="display: none;">
+        <span>⏸ Timer is paused. Resume to continue answering questions.</span>
+        <button type="button" class="btn btn-primary btn-sm" onclick="toggleAttemptTimerPause()">▶ Resume Test</button>
+      </div>
+
+      <div id="score-result-container" style="display: none;"></div>
+
+      <div id="mode-all-container" style="display: none;">
+        <div id="all-questions-list"></div>
+        <div class="card" id="all-submit-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <div class="fs-hide">
+            <span id="all-answered-status" style="font-weight: 700;">0 of 0 questions answered</span>
+            <div class="subtitle" style="font-size: 0.82rem;">Marking Scheme: +1.00 for Correct, -0.25 for Incorrect, 0 for Skipped</div>
+          </div>
+          <button class="btn btn-primary" onclick="submitAllAtOnceMode(false)">Submit Test & Calculate Marks</button>
+        </div>
+      </div>
+
+      <div id="mode-one-container" style="display: none;">
+        <div class="progress-bar-wrap">
+          <div id="one-progress-bar" class="progress-bar-fill" style="width: 0%;"></div>
+        </div>
+        <div id="one-palette" class="palette-row"></div>
+        <div id="single-question-stage"></div>
+
+        <div class="card fs-nav-bar" style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+          <button id="prev-q-btn" class="btn btn-secondary" onclick="navigateOneByOne(-1)">←<span class="fs-hide"> Previous</span></button>
+          <span id="one-progress-label" style="font-weight: 700; color: var(--text-muted);">Question 1 of 1</span>
+          <div style="display: flex; gap: 0.6rem;">
+            <button id="next-q-btn" class="btn btn-primary" onclick="navigateOneByOne(1)"><span class="fs-hide">Next </span>→</button>
+            <button id="finish-one-btn" class="btn btn-primary" style="display: none; background: var(--success);" onclick="finishOneByOneMode(false)"><span class="fs-hide">Finish Test & View Marks</span><span class="fs-show-only" style="display:none;">✓</span></button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Time Pass Mock — Subject & Chapter Exam Portal (+1 / -0.25 Marking, Timer & Mastery Tracker)</span>
+    <button class="secret-lock-btn" onclick="promptAdminUnlock()" aria-label="Lock">🔒</button>
+  </footer>
+
+  <div id="toast">Saved!</div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
